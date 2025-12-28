@@ -18,6 +18,16 @@ router.post('/', async (req, res) => {
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (isPasswordValid) {
+            // set JWT cookie
+            const { sign } = require('../utils/jwt');
+            const token = sign({ id: user._id.toString(), username: user.username });
+            res.cookie('token', token, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+            });
+
             res.json({
                 success: true,
                 route: 'admin',

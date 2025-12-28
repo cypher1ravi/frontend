@@ -25,8 +25,17 @@ router.post('/', async (req, res) => {
                 });
 
                 await newUser.save();
+                // auto-login the newly registered user (issue JWT cookie)
+                const { sign } = require('../utils/jwt');
+                const token = sign({ id: newUser._id.toString(), username: newUser.username });
+                res.cookie('token', token, {
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'lax',
+                    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+                });
 
-                res.status(201).json({ message: 'User registered successfully', route: 'loginPage' });
+                res.status(201).json({ message: 'User registered successfully', route: 'admin' });
             }
         }
     } catch (error) {
